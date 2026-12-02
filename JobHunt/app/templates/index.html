@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Hunt Agent</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --text: #e7ecf3;
+      --muted: #8b9bb4;
+      --accent: #3d9a6a;
+      --accent-hover: #4cb87e;
+      --border: #2a3548;
+      --linkedin: #5b8def;
+      --naukri: #e8a317;
+      --saved: #7aa2ff;
+      --skipped: #8b9bb4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at top left, #1a2a22 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, #1a2235 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.75rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin: 1.5rem 0 1rem;
+      padding: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    select, input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.9rem;
+      min-width: 8rem;
+    }
+    button, .btn {
+      appearance: none;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #04140c;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-apply {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+    }
+    .btn-apply:hover { background: rgba(61, 154, 106, 0.15); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .job {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1rem;
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.65rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      align-items: start;
+    }
+    .job.status-applied { opacity: 0.72; }
+    .job.status-skipped { opacity: 0.55; }
+    .job h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .job h2 a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .job h2 a:hover { color: var(--accent-hover); }
+    .company { color: var(--muted); font-size: 0.9rem; }
+    .reason {
+      margin-top: 0.45rem;
+      font-size: 0.85rem;
+      color: #a8b7cc;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.55rem;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: #243044;
+      color: #b8c7dc;
+    }
+    .tag.source-linkedin { background: rgba(91, 141, 239, 0.2); color: var(--linkedin); }
+    .tag.source-naukri { background: rgba(232, 163, 23, 0.18); color: var(--naukri); }
+    .tag.status-saved { background: rgba(122, 162, 255, 0.2); color: var(--saved); }
+    .tag.status-applied { background: rgba(61, 154, 106, 0.2); color: var(--accent); }
+    .tag.status-skipped { background: rgba(139, 155, 180, 0.2); color: var(--skipped); }
+    .score {
+      text-align: right;
+      min-width: 5.5rem;
+    }
+    .score strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .score span { font-size: 0.75rem; color: var(--muted); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+    .empty {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+    .spinner { display: none; font-size: 0.85rem; color: var(--muted); }
+    form.refreshing .spinner { display: inline; }
+    form.refreshing .btn-primary { opacity: 0.7; pointer-events: none; }
+    @media (max-width: 700px) {
+      .job { grid-template-columns: 1fr; }
+      .score, .actions { text-align: left; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Job Hunt Agent</h1>
+      <p>
+        {{ profile.experience_years }} YOE ·
+        {{ profile.skills[:6]|join(", ") }} ·
+        Bangalore + Remote · last {{ profile.freshness_hours }}h · DeepSeek ranking
+      </p>
+    </header>
+
+    <form class="toolbar" method="get" action="/">
+      <label>
+        Source
+        <select name="source" onchange="this.form.submit()">
+          <option value="all" {% if source == 'all' %}selected{% endif %}>All</option>
+          <option value="linkedin" {% if source == 'linkedin' %}selected{% endif %}>LinkedIn</option>
+          <option value="naukri" {% if source == 'naukri' %}selected{% endif %}>Naukri</option>
+        </select>
+      </label>
+      <label>
+        Location
+        <select name="location" onchange="this.form.submit()">
+          <option value="all" {% if location == 'all' %}selected{% endif %}>All</option>
+          <option value="bangalore" {% if location == 'bangalore' %}selected{% endif %}>Bangalore</option>
+          <option value="remote" {% if location == 'remote' %}selected{% endif %}>Remote</option>
+        </select>
+      </label>
+      <label>
+        Status
+        <select name="status" onchange="this.form.submit()">
+          <option value="all" {% if status == 'all' %}selected{% endif %}>All</option>
+          <option value="new" {% if status == 'new' %}selected{% endif %}>New</option>
+          <option value="saved" {% if status == 'saved' %}selected{% endif %}>Saved</option>
+          <option value="applied" {% if status == 'applied' %}selected{% endif %}>Applied</option>
+          <option value="skipped" {% if status == 'skipped' %}selected{% endif %}>Skipped</option>
+        </select>
+      </label>
+      <label>
+        Min score
+        <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" step="1" />
+      </label>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+
+    <form method="post" action="/refresh" id="refresh-form" style="margin-bottom: 1rem;">
+      <button type="submit" class="btn btn-primary">Refresh jobs</button>
+      <span class="spinner"> Fetching LinkedIn + Naukri, ranking with DeepSeek… this can take a few minutes.</span>
+    </form>
+
+    <p class="meta">
+      Showing {{ jobs|length }} match{% if jobs|length != 1 %}es{% endif %}
+      {% if total_stored %}(of {{ total_stored }} stored · LI {{ li_count }} · Naukri {{ nk_count }}){% endif %}
+      {% if fetched_at %}· last fetch {{ fetched_at }} UTC{% else %}· no fetch yet — click Refresh jobs{% endif %}
+    </p>
+
+    {% if not jobs %}
+      <div class="empty">
+        No jobs to show. Add <code>DEEPSEEK_API_KEY</code> in <code>.env</code>, install Playwright Chromium,
+        then click <strong>Refresh jobs</strong>.
+      </div>
+    {% endif %}
+
+    {% for job in jobs %}
+      <article class="job status-{{ job.status }}">
+        <div>
+          <h2>
+            {% if job.url %}
+              <a href="{{ job.url }}" target="_blank" rel="noopener">{{ job.title }}</a>
+            {% else %}
+              {{ job.title }}
+            {% endif %}
+          </h2>
+          <div class="company">
+            {{ job.company or "Unknown company" }} · {{ job.location or "—" }} · {{ job.posted_at|age }}
+          </div>
+          {% if job.match_reason %}
+            <div class="reason">{{ job.match_reason }}</div>
+          {% endif %}
+          <div class="tags">
+            <span class="tag source-{{ job.source }}">{{ job.source }}</span>
+            {% if job.status != 'new' %}
+              <span class="tag status-{{ job.status }}">{{ job.status }}</span>
+            {% endif %}
+            {% if job.is_remote %}<span class="tag">remote</span>{% endif %}
+            {% for skill in job.skills_matched[:8] %}
+              <span class="tag">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <div class="score">
+            <strong>{{ "%.0f"|format(job.match_score) }}%</strong>
+            <span>match</span>
+          </div>
+          <div class="actions">
+            {% if job.apply_url or job.url %}
+              <form method="post" action="/apply/{{ job.id }}">
+                <button type="submit" class="btn btn-apply">Apply</button>
+              </form>
+            {% endif %}
+            <form method="post" action="/status/{{ job.id }}">
+              <input type="hidden" name="status" value="saved" />
+              <button type="submit" class="btn btn-ghost">Save</button>
+            </form>
+            <form method="post" action="/status/{{ job.id }}">
+              <input type="hidden" name="status" value="skipped" />
+              <button type="submit" class="btn btn-ghost">Skip</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </main>
+  <script>
+    document.getElementById("refresh-form")?.addEventListener("submit", function () {
+      this.classList.add("refreshing");
+    });
+  </script>
+</body>
+</html>
